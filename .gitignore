@@ -2,5 +2,4 @@ __pycache__/
 *.py[cod]
 *.deb
 layan-glass-configurator-*-src.tar.gz
-/LayanGlass-*-RU.md
 /SHA256SUMS
