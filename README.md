@@ -1,23 +1,25 @@
 # Layan Glass Configurator
 
-Редактор темы Layan Glass 1.7 для KDE Plasma 6. Настраивает прозрачность панелей и меню, скругление Dock, цвет и размер индикаторов окон.
+Layan Glass 1.7 is a macOS-like theme for KDE Plasma 6 inspired by [WhiteSur KDE](https://github.com/vinceliuice/WhiteSur-kde). The included PyQt6 editor adjusts panel and menu transparency, dock corner radius, and the color and size of task indicators.
 
-## Установка на Kubuntu 26.04
+The theme builds on [Layan KDE](https://github.com/vinceliuice/Layan-kde) with [glass effects by david-x3d](https://github.com/david-x3d/kde-plasma-liquid-glass-theme).
 
-[Скачать пакет .deb](https://github.com/ndrco/LayanGlass/releases/download/v1.2.0/layan-glass-configurator_1.2.0-1_all.deb) · [Русское руководство](LayanGlass-1.2.0-RU.md) · [English guide](LayanGlass-1.2.0-EN.md)
+## Installation on Kubuntu 26.04
+
+[Download the .deb package](https://github.com/ndrco/LayanGlass/releases/download/v1.2.0/layan-glass-configurator_1.2.0-1_all.deb) · [English guide](LayanGlass-1.2.0-EN.md) · [Russian guide](LayanGlass-1.2.0-RU.md)
 
 ```bash
 sudo apt install ./layan-glass-configurator_1.2.0-1_all.deb
 layan-glass-configurator
 ```
 
-## Тесты и сборка
+## Test and build
 
-Требуются Python 3.10+, PyQt6, Bash, dpkg и gzip.
+Requires Python 3.10+, PyQt6, Bash, dpkg and gzip.
 
 ```bash
 /usr/bin/python3 test_glass.py LayanGlass17
 ./build.sh
 ```
 
-[GPL v3](LICENSE) · [Лицензии компонентов](copyright) · [Авторы темы](LayanGlass17/AUTHORS)
+[GPL v3](LICENSE) · [Component licenses](copyright) · [Theme authors](LayanGlass17/AUTHORS)
