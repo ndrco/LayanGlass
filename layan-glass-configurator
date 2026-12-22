@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+import argparse, os, sys, shutil, subprocess
+from pathlib import Path
+from datetime import datetime
+parser=argparse.ArgumentParser(description="Layan Glass Configurator для Plasma 6")
+parser.add_argument('--version',action='version',version='Layan Glass Configurator 1.2.0')
+parser.add_argument('--migrate',action='store_true',help='Сохранить старый ярлык 1.0/1.1 и открывать пакетную версию')
+parser.add_argument('--check',action='store_true',help='Проверить компоненты без смены темы')
+parser.add_argument('--guide',action='store_true',help='Вывести руководство')
+args=parser.parse_args()
+prefix=Path(__file__).resolve().parents[1]
+data=Path(os.environ.get('XDG_DATA_HOME') or Path.home()/'.local/share')
+if args.guide:
+    print((prefix/'share/doc/layan-glass-configurator/README.ru.md').read_text())
+    sys.exit()
+if args.migrate:
+    if os.geteuid()==0:sys.exit('Выполни команду без sudo.')
+    old=data/'applications/re-layan-configurator.desktop'
+    if old.exists():
+        target=data/'layan-glass-configurator/glass.py'
+        if old.is_symlink() or f'Exec=/usr/bin/python3 "{target}"' not in old.read_text().splitlines():
+            sys.exit('Обнаружен нестандартный ярлык. Сохранён без изменений: '+str(old))
+        backup=old.with_name(old.name+datetime.now().strftime('.%Y%m%d-%H%M%S-%f.bak'))
+        old.rename(backup)
+        print('Старый ярлык сохранён в',backup)
+    else:print('Старый ярлык отсутствует. Перенос не нужен.')
+    if shutil.which('kbuildsycoca6'):
+        subprocess.run(['kbuildsycoca6','--noincremental'],check=False)
+    sys.exit()
+sys.path.insert(0,str(prefix/'share/layan-glass-configurator'))
+sys.dont_write_bytecode=True
+import glass as g
+if args.check:
+    import tempfile
+    print('Тема:',g.SRC)
+    opts=g.original()
+    with tempfile.TemporaryDirectory() as d:
+        g.render(shutil.copytree(g.SRC,Path(d)/'check'),opts)
+    print('Генерация SVG — OK')
+    for exe in ['kreadconfig6','plasma-apply-desktoptheme']:
+        if not shutil.which(exe):sys.exit('Не найдена команда '+exe)
+    print('Стиль Plasma:',g.current() or 'по умолчанию')
+    sys.exit()
+if os.geteuid()==0:sys.exit('Запускай конфигуратор без sudo.')
+app=g.QApplication(sys.argv)
+app.setDesktopFileName('re-layan-configurator')
+try:
+    win=g.Window()
+    win.show()
+except Exception as e:
+    g.QMessageBox.critical(None,'Layan Glass',str(e))
+    sys.exit(1)
+sys.exit(app.exec())

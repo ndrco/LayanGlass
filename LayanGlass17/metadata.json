@@ -1,0 +1,19 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "vinceliuice@hotmail.com",
+        "Name": "Vinceliuice"
+      }
+    ],
+    "Category": "",
+    "Dependencies": [],
+    "Description": "Flat translucent top panel and original Glass Dock 1.4",
+    "EnabledByDefault": true,
+    "Id": "LayanGlass17",
+    "License": "GPL 3.0",
+    "Name": "Layan Glass 1.7",
+    "Version": "1.7",
+    "Website": "https://github.com/vinceliuice/Layan-kde"
+  }
+}

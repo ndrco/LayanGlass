@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+pkg=layan-glass-configurator
+ver=$(awk '/^Version:/{print $2}' control)
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+base=$tmp/root
+share=$base/usr/share
+doc=$share/doc/$pkg
+mkdir -p "$base/DEBIAN" "$doc" "$share/plasma/desktoptheme" "$share/$pkg"
+install -Dm755 "$pkg" "$base/usr/bin/$pkg"
+install -Dm644 re-layan-configurator.desktop "$share/applications/re-layan-configurator.desktop"
+install -Dm644 icon.svg "$share/icons/hicolor/scalable/apps/$pkg.svg"
+install -m644 glass.py "$share/$pkg/"
+cp -r LayanGlass17 "$share/plasma/desktoptheme/"
+install -m644 README.ru.md copyright "$doc/"
+gzip -n9c changelog > "$doc/changelog.Debian.gz"
+find "$base" -type d -exec chmod 755 {} +
+find "$share" -type f -exec chmod 644 {} +
+cp control "$base/DEBIAN/control"
+echo "Installed-Size: $(du -sk "$base/usr" | cut -f1)" >> "$base/DEBIAN/control"
+(cd "$base"; find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+chmod 644 "$base"/DEBIAN/*
+dpkg-deb --root-owner-group -Zxz --build "$base" "${pkg}_${ver}_all.deb"

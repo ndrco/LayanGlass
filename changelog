@@ -1,0 +1,6 @@
+layan-glass-configurator (1.2.0-1) unstable; urgency=medium
+
+  * Package the Qt 6 editor and Layan Glass 1.7 Plasma style.
+  * Include migration, offline SVG diagnostics and a Russian guide.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Tue, 22 Dec 2026 22:00:00 +0300

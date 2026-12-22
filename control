@@ -1,0 +1,11 @@
+Package: layan-glass-configurator
+Version: 1.2.0-1
+Architecture: all
+Section: kde
+Priority: optional
+Maintainer: Layan Glass Local Build <local@localhost.invalid>
+Depends: python3 (>= 3.10), python3-pyqt6, plasma-workspace (>= 6.0), libkf6config-bin
+Description: Layan Glass panel and Dock editor for KDE Plasma 6
+ Qt 6 editor for panel and popup transparency, Dock corner radius,
+ and adjustable task indicators. Includes the LayanGlass17 Plasma
+ style and a Russian guide. No automatic desktop layout changes.

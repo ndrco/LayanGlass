@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Layan Glass Configurator
+GenericName=Plasma Style Editor
+GenericName[ru]=Редактор стиля Plasma
+Comment=Adjust transparency, Dock corners and task indicators
+Comment[ru]=Прозрачность панелей, углы Dock и индикаторы приложений
+Exec=layan-glass-configurator
+TryExec=layan-glass-configurator
+Icon=layan-glass-configurator
+Categories=Settings;DesktopSettings;Qt;KDE;
+Keywords=Glass;Dock;Plasma;Layan;
+Keywords[ru]=Прозрачность;Панель;Индикатор;Док;Стекло;
+Terminal=false
+StartupNotify=true

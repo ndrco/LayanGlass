@@ -1,0 +1,20 @@
+name: Test and build
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y python3-pyqt6
+      - run: /usr/bin/python3 test_glass.py LayanGlass17
+      - run: ./build.sh
+      - name: Verify package contents
+        run: |
+          dpkg-deb -R ./*.deb extracted
+          cd extracted
+          md5sum -c DEBIAN/md5sums
+          usr/bin/layan-glass-configurator --version
+          usr/bin/layan-glass-configurator --guide | diff -B ../README.ru.md -
