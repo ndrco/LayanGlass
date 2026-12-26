@@ -5,7 +5,7 @@
 Для KDE Plasma 6 на Kubuntu 26.04. Пакет 1.3.0 включает стиль Plasma Layan Glass 1.7 и оформление окон Violet Glass 1.5.
 
 ```bash
-sudo apt install ./layan-glass-configurator_1.3.0-1_all.deb
+sudo apt install ./layan-glass-configurator_1.3.0-2_all.deb
 layan-glass-configurator
 ```
 
@@ -20,6 +20,15 @@ layan-glass-configurator
 - **Исходная тема** — сразу включить LayanGlass17.
 
 Рабочие копии `LayanStudioA` и `LayanStudioB` находятся в `${XDG_DATA_HOME:-$HOME/.local/share}/plasma/desktoptheme/`. При каждом применении программа перезаписывает неактивную копию. Для резервного копирования достаточно сохранить обе папки со скрытыми файлами.
+
+По умолчанию прозрачность верхней панели и Dock составляет 95%, меню — 78%. Длина активного индикатора — 16, остальных — 4. Сохранённые профили имеют приоритет.
+
+## Значки запуска
+
+В сборке 1.3.0-2 значки выбираются вручную.
+
+- **Доска приложений** — в настройках виджета выбрать файл `/usr/share/layan-glass-configurator/icons/kubuntu-white.svg`.
+- **Меню запуска приложений** — в параметрах системы выбрать тему значков **WhiteSur Kubuntu Violet** и оставить стандартный значок виджета. Для остальных значков используется WhiteSur-yellow-dark. Для изменения только одного виджета доступен файл `/usr/share/icons/WhiteSur-Kubuntu-Violet/places/scalable/kubuntu-violet.svg`.
 
 ## Оформление окон Violet Glass 1.5
 

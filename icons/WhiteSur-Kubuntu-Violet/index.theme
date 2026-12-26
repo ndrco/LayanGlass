@@ -1,0 +1,13 @@
+[Icon Theme]
+Name=WhiteSur Kubuntu Violet
+Comment=Kubuntu #5657F5 · WhiteSur-yellow-dark
+Inherits=WhiteSur-yellow-dark,hicolor
+Example=kubuntu-violet
+Directories=places/scalable
+FollowsColorScheme=true
+[places/scalable]
+Size=48
+Type=Scalable
+MinSize=8
+MaxSize=512
+Context=Places

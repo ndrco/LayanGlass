@@ -26,6 +26,15 @@ Select **Violet Glass 1.5** in System Settings → Colors & Themes → Window De
 
 On Aurorae v2 6.6.x, the buttons work but may lose their violet highlight when the mouse is released. Use the optional [Aurorae backport](https://github.com/ndrco/Aurorae) only if you are affected and have the supported package version; upstream fixed this in Plasma 6.7.4.
 
+## Launcher icons and panel settings
+
+Builds from source (Debian revision 1.3.0-2) include two optional icons. The published 1.3.0-1 package predates these changes.
+
+- **Application Dashboard** — select [kubuntu-white.svg](icons/kubuntu-white.svg) as the custom icon in the widget settings. The installed file is `/usr/share/layan-glass-configurator/icons/kubuntu-white.svg`.
+- **Application Launcher** — select **WhiteSur Kubuntu Violet** in System Settings → Icons and keep the default launcher icon. The theme inherits [WhiteSur-yellow-dark](https://github.com/vinceliuice/WhiteSur-icon-theme). To change only the launcher, select [kubuntu-violet.svg](icons/WhiteSur-Kubuntu-Violet/places/scalable/kubuntu-violet.svg) directly.
+
+The default panel and dock transparency is 95%. Menu transparency is 78%. Active and inactive task indicators are 16 and 4 units long. Existing profiles keep their saved values.
+
 ## Test and build
 
 Requires Python 3.10+, PyQt6, Bash, dpkg and gzip.

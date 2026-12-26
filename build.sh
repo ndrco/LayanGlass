@@ -12,6 +12,13 @@ mkdir -p "$base/DEBIAN" "$doc" "$share/plasma/desktoptheme" "$share/aurorae/them
 install -Dm755 "$pkg" "$base/usr/bin/$pkg"
 install -Dm644 re-layan-configurator.desktop "$share/applications/re-layan-configurator.desktop"
 install -Dm644 icon.svg "$share/icons/hicolor/scalable/apps/$pkg.svg"
+install -Dm644 icons/kubuntu-white.svg "$share/$pkg/icons/kubuntu-white.svg"
+theme=WhiteSur-Kubuntu-Violet
+cp -r "icons/$theme" "$share/icons/"
+places="$share/icons/$theme/places/scalable"
+for alias in distributor-logo{,-kubuntu} kubuntu-logo start-here{,-kde,-kde-plasma}{,-symbolic} start-here-kubuntu xfce4-whiskermenu; do
+    install -m644 "$places/kubuntu-violet.svg" "$places/$alias.svg"
+done
 install -m644 glass.py "$share/$pkg/"
 cp -r LayanGlass17 "$share/plasma/desktoptheme/"
 cp -r VioletGlass15 "$share/aurorae/themes/"
