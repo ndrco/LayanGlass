@@ -2,10 +2,10 @@
 
 ## Установка и запуск
 
-Для KDE Plasma 6 на Kubuntu 26.04. Пакет включает тему Layan Glass 1.7.
+Для KDE Plasma 6 на Kubuntu 26.04. Пакет 1.3.0 включает стиль Plasma Layan Glass 1.7 и оформление окон Violet Glass 1.5.
 
 ```bash
-sudo apt install ./layan-glass-configurator_1.2.0-1_all.deb
+sudo apt install ./layan-glass-configurator_1.3.0-1_all.deb
 layan-glass-configurator
 ```
 
@@ -21,13 +21,21 @@ layan-glass-configurator
 
 Рабочие копии `LayanStudioA` и `LayanStudioB` находятся в `${XDG_DATA_HOME:-$HOME/.local/share}/plasma/desktoptheme/`. При каждом применении программа перезаписывает неактивную копию. Для резервного копирования достаточно сохранить обе папки со скрытыми файлами.
 
+## Оформление окон Violet Glass 1.5
+
+В **Параметрах системы → Цвета и темы → Оформление окон** выберите Violet Glass 1.5 и примените. В настройках кнопок заголовка добавьте «Поверх остальных окон» и «Под остальными окнами». В тему включены кнопки в оригинальном монохромном стиле и фиолетовая индикация включённого режима.
+
+Пакет устанавливает оформление в `/usr/share/aurorae/themes/VioletGlass15/`. Если ранее установлена одноимённая пользовательская копия в `~/.local/share/aurorae/themes/` (или соответствующем XDG_DATA_HOME), она может иметь приоритет. Пакет сохраняет пользовательские файлы и не меняет KWin автоматически.
+
+В Aurorae v2 6.6.x кнопки работают, но постоянная подсветка может отсутствовать из-за [ошибки KDE № 516227](https://bugs.kde.org/show_bug.cgi?id=516227). Для поддерживаемой версии Kubuntu 26.04 имеется отдельно проверенный [backport Aurorae](https://github.com/ndrco/Aurorae). Он не устанавливается с LayanGlass и не обязателен. Исправление upstream вошло в Plasma 6.7.4.
+
 ## Диагностика
 
-`layan-glass-configurator --check` проверяет доступность команд Plasma и генерацию SVG без смены темы.
+`layan-glass-configurator --check` проверяет доступность команд Plasma, наличие ресурсов VioletGlass15 и генерацию SVG без смены темы.
 
 ## Удаление
 
-После переключения на стандартную тему пакет можно удалить. Пользовательские копии сохранятся.
+Перед удалением пакета переключите оформление окон на Breeze (Бриз) и стиль Plasma на стандартный. Пользовательские копии сохранятся. Отдельно установленный пакет Aurorae не удаляется.
 
 ```bash
 plasma-apply-desktoptheme default && sudo apt remove layan-glass-configurator

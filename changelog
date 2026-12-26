@@ -1,3 +1,13 @@
+layan-glass-configurator (1.3.0-1) unstable; urgency=medium
+
+  * Bundle Violet Glass 1.5 Aurorae decoration with Keep Above and Keep Below
+    SVG buttons and violet checked-state highlights.
+  * Document the separately maintained optional Aurorae v2 backport for
+    Kubuntu 26.04 (KDE bug 516227); do not replace the system library.
+  * Add a desktop screenshot, updated Russian and English guides, and SVG checks.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Sat, 26 Dec 2026 12:00:00 +0300
+
 layan-glass-configurator (1.2.0-1) unstable; urgency=medium
 
   * Package the Qt 6 editor and Layan Glass 1.7 Plasma style.

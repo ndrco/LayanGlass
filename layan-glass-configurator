@@ -3,7 +3,7 @@ import argparse, os, sys, shutil, subprocess
 from pathlib import Path
 from datetime import datetime
 parser=argparse.ArgumentParser(description="Layan Glass Configurator для Plasma 6")
-parser.add_argument('--version',action='version',version='Layan Glass Configurator 1.2.0')
+parser.add_argument('--version',action='version',version='Layan Glass Configurator 1.3.0')
 parser.add_argument('--migrate',action='store_true',help='Сохранить старый ярлык 1.0/1.1 и открывать пакетную версию')
 parser.add_argument('--check',action='store_true',help='Проверить компоненты без смены темы')
 parser.add_argument('--guide',action='store_true',help='Вывести руководство')
@@ -37,6 +37,10 @@ if args.check:
     with tempfile.TemporaryDirectory() as d:
         g.render(shutil.copytree(g.SRC,Path(d)/'check'),opts)
     print('Генерация SVG — OK')
+    decoration=prefix/'share/aurorae/themes/VioletGlass15'
+    for name in ('metadata.desktop','VioletGlass15rc','keepabove.svg','keepbelow.svg'):
+        if not (decoration/name).is_file():sys.exit('Не найден ресурс VioletGlass15 '+name)
+    print('Оформление окон VioletGlass15 — OK:',decoration)
     for exe in ['kreadconfig6','plasma-apply-desktoptheme']:
         if not shutil.which(exe):sys.exit('Не найдена команда '+exe)
     print('Стиль Plasma:',g.current() or 'по умолчанию')

@@ -8,12 +8,13 @@ trap 'rm -rf -- "$tmp"' EXIT
 base=$tmp/root
 share=$base/usr/share
 doc=$share/doc/$pkg
-mkdir -p "$base/DEBIAN" "$doc" "$share/plasma/desktoptheme" "$share/$pkg"
+mkdir -p "$base/DEBIAN" "$doc" "$share/plasma/desktoptheme" "$share/aurorae/themes" "$share/$pkg"
 install -Dm755 "$pkg" "$base/usr/bin/$pkg"
 install -Dm644 re-layan-configurator.desktop "$share/applications/re-layan-configurator.desktop"
 install -Dm644 icon.svg "$share/icons/hicolor/scalable/apps/$pkg.svg"
 install -m644 glass.py "$share/$pkg/"
 cp -r LayanGlass17 "$share/plasma/desktoptheme/"
+cp -r VioletGlass15 "$share/aurorae/themes/"
 install -m644 README.ru.md copyright "$doc/"
 gzip -n9c changelog > "$doc/changelog.Debian.gz"
 find "$base" -type d -exec chmod 755 {} +
