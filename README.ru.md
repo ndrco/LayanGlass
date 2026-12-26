@@ -1,15 +1,15 @@
-# Layan Glass Configurator
+# Layan Glass Configurator 1.4.0
 
 ## Установка и запуск
 
-Для KDE Plasma 6 на Kubuntu 26.04. Пакет 1.3.0 включает стиль Plasma Layan Glass 1.7 и оформление окон Violet Glass 1.5.
+Для KDE Plasma 6 на Kubuntu 26.04. Пакет 1.4.0 включает стиль Plasma Layan Glass 1.7 и оформление окон Violet Glass 1.5.
 
 ```bash
-sudo apt install ./layan-glass-configurator_1.3.0-2_all.deb
+sudo apt install ./layan-glass-configurator_1.4.0-1_all.deb
 layan-glass-configurator
 ```
 
-При переходе с установки через `install.sh` команда `layan-glass-configurator --migrate` сохраняет старый ярлык в файле `.bak`. Запуск без sudo.
+После установки через `install.sh` перед первым запуском пакетной версии требуется `layan-glass-configurator --migrate` без sudo. Команда сохраняет старый ярлык в файле `.bak`.
 
 ## Настройка
 
@@ -21,14 +21,14 @@ layan-glass-configurator
 
 Рабочие копии `LayanStudioA` и `LayanStudioB` находятся в `${XDG_DATA_HOME:-$HOME/.local/share}/plasma/desktoptheme/`. При каждом применении программа перезаписывает неактивную копию. Для резервного копирования достаточно сохранить обе папки со скрытыми файлами.
 
-По умолчанию прозрачность верхней панели и Dock составляет 95%, меню — 78%. Длина активного индикатора — 16, остальных — 4. Сохранённые профили имеют приоритет.
+По умолчанию прозрачность верхней панели и Dock составляет 95%, меню — 78%. Длина активного индикатора — 16, остальных — 4. Для перехода с сохранённых настроек на новые значения по умолчанию — «Сбросить значения», затем «Применить».
 
 ## Значки запуска
 
-В сборке 1.3.0-2 значки выбираются вручную.
+Значки выбираются вручную. Полная тема [WhiteSur-yellow-dark](https://github.com/vinceliuice/WhiteSur-icon-theme) устанавливается отдельно.
 
-- **Доска приложений** — в настройках виджета выбрать файл `/usr/share/layan-glass-configurator/icons/kubuntu-white.svg`.
-- **Меню запуска приложений** — в параметрах системы выбрать тему значков **WhiteSur Kubuntu Violet** и оставить стандартный значок виджета. Для остальных значков используется WhiteSur-yellow-dark. Для изменения только одного виджета доступен файл `/usr/share/icons/WhiteSur-Kubuntu-Violet/places/scalable/kubuntu-violet.svg`.
+- **Доска приложений** — в настройках виджета выбрать белую шестерёнку `/usr/share/layan-glass-configurator/icons/kubuntu-white.svg`.
+- **Меню запуска приложений** — в параметрах системы выбрать тему значков **WhiteSur Kubuntu Violet** и оставить стандартный значок виджета. Для остальных значков используется WhiteSur-yellow-dark. Для изменения только одного виджета доступна фиолетовая шестерёнка `/usr/share/icons/WhiteSur-Kubuntu-Violet/places/scalable/kubuntu-violet.svg`.
 
 ## Оформление окон Violet Glass 1.5
 
@@ -38,13 +38,15 @@ layan-glass-configurator
 
 В Aurorae v2 6.6.x кнопки работают, но постоянная подсветка может отсутствовать из-за [ошибки KDE № 516227](https://bugs.kde.org/show_bug.cgi?id=516227). Для поддерживаемой версии Kubuntu 26.04 имеется отдельно проверенный [backport Aurorae](https://github.com/ndrco/Aurorae). Он не устанавливается с LayanGlass и не обязателен. Исправление upstream вошло в Plasma 6.7.4.
 
-## Диагностика
+## Диагностика и справка
+
+Руководства находятся в `/usr/share/doc/layan-glass-configurator/` в файлах `README.ru.md` и `README.en.md`.
 
 `layan-glass-configurator --check` проверяет доступность команд Plasma, наличие ресурсов VioletGlass15 и генерацию SVG без смены темы.
 
 ## Удаление
 
-Перед удалением пакета переключите оформление окон на Breeze (Бриз) и стиль Plasma на стандартный. Пользовательские копии сохранятся. Отдельно установленный пакет Aurorae не удаляется.
+Перед удалением верните стандартные значки виджетов и тему значков Breeze. Переключите оформление окон на Breeze (Бриз) и стиль Plasma на стандартный. Пользовательские копии сохранятся. Отдельно установленный пакет Aurorae не удаляется.
 
 ```bash
 plasma-apply-desktoptheme default && sudo apt remove layan-glass-configurator

@@ -23,6 +23,7 @@ install -m644 glass.py "$share/$pkg/"
 cp -r LayanGlass17 "$share/plasma/desktoptheme/"
 cp -r VioletGlass15 "$share/aurorae/themes/"
 install -m644 README.ru.md copyright "$doc/"
+install -m644 "LayanGlass-${ver%-*}-EN.md" "$doc/README.en.md"
 gzip -n9c changelog > "$doc/changelog.Debian.gz"
 find "$base" -type d -exec chmod 755 {} +
 find "$share" -type f -exec chmod 644 {} +

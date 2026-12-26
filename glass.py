@@ -235,7 +235,7 @@ class Preview(QWidget):
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('Layan Glass Configurator 1.3.0')
+        self.setWindowTitle('Layan Glass Configurator 1.4.0')
         layout=QVBoxLayout(self)
         layout.setContentsMargins(20,14,20,16)
         self.preview=Preview()

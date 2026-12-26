@@ -3,7 +3,7 @@ import argparse, os, sys, shutil, subprocess
 from pathlib import Path
 from datetime import datetime
 parser=argparse.ArgumentParser(description="Layan Glass Configurator для Plasma 6")
-parser.add_argument('--version',action='version',version='Layan Glass Configurator 1.3.0')
+parser.add_argument('--version',action='version',version='Layan Glass Configurator 1.4.0')
 parser.add_argument('--migrate',action='store_true',help='Сохранить старый ярлык 1.0/1.1 и открывать пакетную версию')
 parser.add_argument('--check',action='store_true',help='Проверить компоненты без смены темы')
 parser.add_argument('--guide',action='store_true',help='Вывести руководство')

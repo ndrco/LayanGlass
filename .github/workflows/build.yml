@@ -23,3 +23,6 @@ jobs:
           /usr/bin/python3 ../test_aurorae.py usr/share/aurorae/themes/VioletGlass15
           usr/bin/layan-glass-configurator --version
           usr/bin/layan-glass-configurator --guide | diff -B ../README.ru.md -
+          version=$(usr/bin/layan-glass-configurator --version | cut -d" " -f4)
+          cmp "../LayanGlass-$version-EN.md" usr/share/doc/layan-glass-configurator/README.en.md
+          cmp "../LayanGlass-$version-RU.md" ../README.ru.md
