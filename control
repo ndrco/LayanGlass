@@ -1,5 +1,5 @@
 Package: layan-glass-configurator
-Version: 1.4.0-1
+Version: 1.5.0-1
 Architecture: all
 Section: kde
 Priority: optional
@@ -11,4 +11,5 @@ Description: Layan Glass panel, Dock and window decoration for KDE Plasma 6
  and adjustable task indicators. Includes the LayanGlass17 Plasma
  style, VioletGlass15 Aurorae window decoration with Keep Above/Below
  buttons, launcher icons, and English and Russian guides.
+ Includes an optional Plasma widget for blur-free top panels.
  Installation preserves the desktop layout.

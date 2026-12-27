@@ -48,6 +48,9 @@ def shape(s,o,panel,solid,translucent):
     # Keep the original shadow, hints, transforms and palette outside the frames.
     if panel and not solid:
         s=update(s,r'<rect id="north-[^"]+"[^>]+/>',lambda m:attr(m[0],'opacity',f'{1-o["top"]/100:.4f}'),9)
+        if o['top'] == 100:
+            # Marker for the optional Plasma widget. Keep the popup alignment mask intact.
+            s=s.replace('</svg>', '<rect id="layan-clear-top" width="1" height="1" opacity="0"/></svg>')
     r=int(o['radius']) if panel else 16
     factor=o['rim']/100
     def rim(m):
@@ -235,7 +238,7 @@ class Preview(QWidget):
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('Layan Glass Configurator 1.4.0')
+        self.setWindowTitle('Layan Glass Configurator 1.5.0')
         layout=QVBoxLayout(self)
         layout.setContentsMargins(20,14,20,16)
         self.preview=Preview()

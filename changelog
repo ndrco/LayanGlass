@@ -1,3 +1,11 @@
+layan-glass-configurator (1.5.0-1) unstable; urgency=medium
+
+  * Bundle an optional Plasma widget to disable top panel blur at 100%
+    transparency and restore the background below 100%.
+  * Preserve dock and menu blur and document per-panel setup in both guides.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Sun, 27 Dec 2026 18:00:00 +0300
+
 layan-glass-configurator (1.4.0-1) unstable; urgency=medium
 
   * Release the revised panel artwork, transparency defaults and task

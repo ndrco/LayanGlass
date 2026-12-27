@@ -15,6 +15,9 @@ with g.tempfile.TemporaryDirectory() as tmp:
     w=g.Window()
     w.show()
     a.processEvents()
+    for top in (99, 99.9, 100):
+        svg=g.shape((g.SRC/g.PANEL).read_text(),dict(g.DEFAULT,top=top),True,False,False)
+        assert ("layan-clear-top" in svg)==(top==100)
     for pos in [None,2,3,None]:
         if pos:
             for v in g.OPTIONS:w.boxes[v[0]].setValue(v[pos])
@@ -34,6 +37,7 @@ with g.tempfile.TemporaryDirectory() as tmp:
             assert float(mark.get('width'))==o['length']
         for f in (g.PANEL,'translucent/'+g.PANEL):
             assert abs(float(node(f,'north-center').get('opacity'))-(1-o['top']/100))<.0001
+            assert (node(f,'layan-clear-top') is not None)==(o['top']==100)
             assert node(f,'mask-north-center').get('opacity')=='1'
             assert float(node(f,'mask-right')[0].get('width'))==o['radius']
         assert float(node('translucent/'+g.PANEL,'center')[0].get('opacity'))==round(1-o['dock']/100,4)

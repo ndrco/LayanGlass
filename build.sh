@@ -20,6 +20,8 @@ for alias in distributor-logo{,-kubuntu} kubuntu-logo start-here{,-kde,-kde-plas
     install -m644 "$places/kubuntu-violet.svg" "$places/$alias.svg"
 done
 install -m644 glass.py "$share/$pkg/"
+mkdir -p "$share/plasma/plasmoids"
+cp -r org.ndrco.layanglass.top "$share/plasma/plasmoids/"
 cp -r LayanGlass17 "$share/plasma/desktoptheme/"
 cp -r VioletGlass15 "$share/aurorae/themes/"
 install -m644 README.ru.md copyright "$doc/"

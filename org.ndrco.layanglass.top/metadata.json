@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.ndrco.layanglass.top",
+        "Name": "Layan Glass – Top Panel",
+        "Name[ru]": "Layan Glass — верхняя панель",
+        "Description": "Disable top panel blur at 100% transparency",
+        "Icon": "preferences-desktop-theme",
+        "Category": "Utilities",
+        "License": "GPL-3.0-only",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
