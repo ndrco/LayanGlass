@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+    /usr/share/layan-glass-configurator/panel-sessions \
+        /usr/share/layan-glass-configurator/remove-top.js
+fi

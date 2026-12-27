@@ -1,0 +1,21 @@
+#!/bin/sh
+# Only contact running Plasma shells. Never launch a desktop from dpkg.
+set -eu
+script=$(cat "$1")
+for runtime in /run/user/*; do
+    uid=${runtime##*/}
+    case "$uid" in 0|*[!0-9]*) continue ;; esac
+    [ -S "$runtime/bus" ] || continue
+    [ "$(stat -c %u "$runtime")" = "$uid" ] || continue
+    if [ "$(id -u)" = 0 ]; then
+        set -- /usr/bin/setpriv --reuid "$uid" --regid "$(stat -c %g "$runtime")" --clear-groups --no-new-privs
+    elif [ "$(id -u)" = "$uid" ]; then
+        set --
+    else
+        continue
+    fi
+    "$@" /usr/bin/env -i XDG_RUNTIME_DIR="$runtime" /usr/bin/busctl \
+        --address="unix:path=$runtime/bus" --auto-start=no --timeout=8 \
+        call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript \
+        s "$script" >/dev/null 2>&1 || continue
+done

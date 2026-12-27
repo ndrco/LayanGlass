@@ -1,3 +1,11 @@
+layan-glass-configurator (1.5.1-1) unstable; urgency=medium
+
+  * Add the blur widget once per top panel in running Plasma sessions
+    and on first Plasma startup after installation.
+  * Preserve manually placed widgets during upgrades and removal.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Sun, 27 Dec 2026 18:30:00 +0300
+
 layan-glass-configurator (1.5.0-1) unstable; urgency=medium
 
   * Bundle an optional Plasma widget to disable top panel blur at 100%

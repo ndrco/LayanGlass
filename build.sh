@@ -26,11 +26,15 @@ cp -r LayanGlass17 "$share/plasma/desktoptheme/"
 cp -r VioletGlass15 "$share/aurorae/themes/"
 install -m644 README.ru.md copyright "$doc/"
 install -m644 "LayanGlass-${ver%-*}-EN.md" "$doc/README.en.md"
+install -Dm644 packaging/layan-glass-top.js "$share/plasma/shells/org.kde.plasma.desktop/contents/updates/layan-glass-top.js"
+install -m644 packaging/remove-top.js "$share/$pkg/"
 gzip -n9c changelog > "$doc/changelog.Debian.gz"
 find "$base" -type d -exec chmod 755 {} +
 find "$share" -type f -exec chmod 644 {} +
+install -m755 packaging/panel-sessions "$share/$pkg/"
 cp control "$base/DEBIAN/control"
 echo "Installed-Size: $(du -sk "$base/usr" | cut -f1)" >> "$base/DEBIAN/control"
 (cd "$base"; find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums)
 chmod 644 "$base"/DEBIAN/*
+install -m755 packaging/postinst packaging/prerm "$base/DEBIAN/"
 dpkg-deb --root-owner-group -Zxz --build "$base" "${pkg}_${ver}_all.deb"

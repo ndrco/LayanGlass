@@ -11,12 +11,18 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y python3-pyqt6
       - run: /usr/bin/python3 test_glass.py LayanGlass17
       - run: /usr/bin/python3 test_aurorae.py VioletGlass15
+      - run: node test_panels.js
       - run: ./build.sh
       - name: Verify package contents
         run: |
           dpkg-deb -R ./*.deb extracted
           cd extracted
           md5sum -c DEBIAN/md5sums
+          for script in DEBIAN/postinst DEBIAN/prerm usr/share/layan-glass-configurator/panel-sessions; do
+            test -x "$script"
+            sh -n "$script"
+          done
+          cmp ../packaging/layan-glass-top.js usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/layan-glass-top.js
           diff -r ../org.ndrco.layanglass.top usr/share/plasma/plasmoids/org.ndrco.layanglass.top
           test -s usr/share/layan-glass-configurator/icons/kubuntu-white.svg
           icons=usr/share/icons/WhiteSur-Kubuntu-Violet/places/scalable
