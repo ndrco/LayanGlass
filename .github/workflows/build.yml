@@ -23,6 +23,7 @@ jobs:
             sh -n "$script"
           done
           cmp ../packaging/layan-glass-top.js usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/layan-glass-top.js
+          cmp ../icon.svg usr/share/icons/hicolor/scalable/apps/layan-glass-configurator.svg
           diff -r ../org.ndrco.layanglass.top usr/share/plasma/plasmoids/org.ndrco.layanglass.top
           test -s usr/share/layan-glass-configurator/icons/kubuntu-white.svg
           icons=usr/share/icons/WhiteSur-Kubuntu-Violet/places/scalable
@@ -31,5 +32,26 @@ jobs:
           usr/bin/layan-glass-configurator --version
           usr/bin/layan-glass-configurator --guide | diff -B ../README.ru.md -
           version=$(usr/bin/layan-glass-configurator --version | cut -d" " -f4)
-          cmp "../LayanGlass-$version-EN.md" usr/share/doc/layan-glass-configurator/README.en.md
-          cmp "../LayanGlass-$version-RU.md" ../README.ru.md
+          test "$version" = "$(dpkg-deb -f ../*.deb Version | cut -d- -f1)"
+          for lang in en ru; do
+            guide=README.$lang.md
+            cmp "../$guide" "usr/share/doc/layan-glass-configurator/$guide"
+            grep -Fx "# Layan Glass Configurator $version" "../$guide"
+          done
+
+  dock:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install native build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends $(cat dock/build-deps.txt) python3-pyqt6.qtqml python3-dbus dbus-daemon
+      - run: ./build.sh --with-dock
+      - name: Test packaged widget on Plasma 6.6
+        run: |
+          apt-get install -y --no-install-recommends ./layan-glass-*.deb breeze-icon-theme plasma-pa
+          ./dock/tests/run.sh

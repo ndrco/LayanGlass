@@ -1,0 +1,12 @@
+Layan Glass Dock by ndrco, 2026. https://github.com/ndrco/LayanGlass
+Derived from WaveTask by Victor Calles and KDE Plasma task manager code.
+https://github.com/vickoc911/org.vicko.wavetask/tree/9e65abed533c8b255c9df38ac451974d7e92ceba
+KDE contributors include Eike Hein, Nate Graham and Kai Uwe Broulik.
+See file headers and metadata in the accompanying source for attribution.
+Widget and native plugin: GPL-2.0-or-later as indicated by upstream metadata.
+Layout template: David Edmundson, LGPL-2.0-or-later.
+Modifications: module/ID isolation, Plasma 6.6 compatibility, simplified layout,
+theme, motion and badges, input monitor and global shortcuts removed, packaging,
+trash shortcut, motion toggle and opt-in launcher import,
+icon layout, reflections, launcher, desktop action and Plasma panel controls.
+See /usr/share/common-licenses/GPL-2 and /usr/share/common-licenses/LGPL-2.

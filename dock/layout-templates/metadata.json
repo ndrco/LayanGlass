@@ -1,0 +1,38 @@
+{
+    "KPackageStructure": "Plasma/LayoutTemplate",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ndrco",
+                "Website": "https://github.com/ndrco",
+                "Task": "Layan Dock development and integration"
+            },
+            {
+                "Name": "Codex (OpenAI)",
+                "Task": "AI assistance with development and testing",
+                "Task[ru]": "ИИ-помощник в разработке и тестировании"
+            }
+        ],
+        "OtherContributors": [
+            {
+                "Email": "davidedmundson@kde.org",
+                "Name": "David Edmundson",
+                "Task": "Original Plasma panel template"
+            }
+        ],
+        "Category": "",
+        "Description": "Bottom panel for Layan Dock",
+        "EnabledByDefault": true,
+        "Icon": "layan-glass-dock",
+        "Id": "org.ndrco.layandock.panel",
+        "License": "LGPLv2+",
+        "Name": "Layan Dock",
+        "Website": "https://github.com/ndrco/LayanGlass",
+        "Version": "1.6.1",
+        "Description[ru]": "Нижняя панель для Layan Dock"
+    },
+    "X-Plasma-ContainmentCategories": [
+        "panel"
+    ],
+    "X-Plasma-Shell": "plasmashell"
+}

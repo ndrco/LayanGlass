@@ -3,22 +3,32 @@ import argparse, os, sys, shutil, subprocess
 from pathlib import Path
 from datetime import datetime
 parser=argparse.ArgumentParser(description="Layan Glass Configurator для Plasma 6")
-parser.add_argument('--version',action='version',version='Layan Glass Configurator 1.5.1')
+parser.add_argument('--version',action='version',version='Layan Glass Configurator 1.6.1')
+parser.add_argument('--add-dock',action='store_true',help='Добавить нижнюю панель Layan Dock в текущем сеансе Plasma')
+parser.add_argument('--screen',type=int,help='Номер экрана для --add-dock, начиная с 0')
 parser.add_argument('--migrate',action='store_true',help='Сохранить старый ярлык 1.0/1.1 и открывать пакетную версию')
 parser.add_argument('--check',action='store_true',help='Проверить компоненты без смены темы')
 parser.add_argument('--guide',action='store_true',help='Вывести руководство')
 args=parser.parse_args()
+if args.screen is not None and not args.add_dock:
+    parser.error('--screen используется вместе с --add-dock')
 prefix=Path(__file__).resolve().parents[1]
 data=Path(os.environ.get('XDG_DATA_HOME') or Path.home()/'.local/share')
+local_launcher=data/'applications/re-layan-configurator.desktop'
+
+def legacy_launcher():
+    target=data/'layan-glass-configurator/glass.py'
+    return (not local_launcher.is_symlink() and local_launcher.is_file()
+            and f'Exec=/usr/bin/python3 "{target}"' in local_launcher.read_text().splitlines())
+
 if args.guide:
     print((prefix/'share/doc/layan-glass-configurator/README.ru.md').read_text())
     sys.exit()
 if args.migrate:
     if os.geteuid()==0:sys.exit('Выполни команду без sudo.')
-    old=data/'applications/re-layan-configurator.desktop'
+    old=local_launcher
     if old.exists():
-        target=data/'layan-glass-configurator/glass.py'
-        if old.is_symlink() or f'Exec=/usr/bin/python3 "{target}"' not in old.read_text().splitlines():
+        if not legacy_launcher():
             sys.exit('Обнаружен нестандартный ярлык. Сохранён без изменений: '+str(old))
         backup=old.with_name(old.name+datetime.now().strftime('.%Y%m%d-%H%M%S-%f.bak'))
         old.rename(backup)
@@ -32,6 +42,9 @@ sys.dont_write_bytecode=True
 import glass as g
 if args.check:
     import tempfile
+    if legacy_launcher():
+        print('Старый ярлык 1.0/1.1 скрывает пакетную версию в меню приложений.')
+        print('Для резервного копирования ярлыка выполни без sudo: layan-glass-configurator --migrate')
     print('Тема:',g.SRC)
     opts=g.original()
     with tempfile.TemporaryDirectory() as d:
@@ -46,6 +59,12 @@ if args.check:
     print('Стиль Plasma:',g.current() or 'по умолчанию')
     sys.exit()
 if os.geteuid()==0:sys.exit('Запускай конфигуратор без sudo.')
+if args.add_dock:
+    try:
+        print(g.add_dock(args.screen))
+    except Exception as e:
+        sys.exit(str(e))
+    sys.exit()
 app=g.QApplication(sys.argv)
 app.setDesktopFileName('re-layan-configurator')
 try:

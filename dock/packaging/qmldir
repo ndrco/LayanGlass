@@ -1,0 +1,4 @@
+module org.ndrco.layandock
+plugin layandockplugin
+classname org_ndrco_layandockPlugin
+typeinfo layandock.qmltypes

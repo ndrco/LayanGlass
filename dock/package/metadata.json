@@ -1,0 +1,45 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ndrco",
+                "Website": "https://github.com/ndrco",
+                "Task": "Layan Dock development and integration"
+            },
+            {
+                "Name": "Codex (OpenAI)",
+                "Task": "AI assistance with development and testing",
+                "Task[ru]": "ИИ-помощник в разработке и тестировании"
+            }
+        ],
+        "OtherContributors": [
+            {
+                "Email": "victor.calles@gmail.com",
+                "Name": "Victor Calles",
+                "Task": "Original WaveTask widget",
+                "Website": "https://github.com/vickoc911/org.vicko.wavetask"
+            },
+            {
+                "Name": "KDE Plasma contributors",
+                "Name[ru]": "Участники проекта KDE Plasma",
+                "Task": "Plasma Task Manager",
+                "Website": "https://kde.org/plasma-desktop/"
+            }
+        ],
+        "Category": "Windows and Tasks",
+        "Description": "Layan Glass dock with icon magnification for Plasma 6.6",
+        "EnabledByDefault": true,
+        "Icon": "layan-glass-dock",
+        "Id": "org.ndrco.layandock",
+        "License": "GPL-2.0+",
+        "Name": "Layan Dock",
+        "Website": "https://github.com/ndrco/LayanGlass",
+        "Version": "1.6.1",
+        "Description[ru]": "Док Layan Glass с увеличением значков для Plasma 6.6"
+    },
+    "X-Plasma-API-Minimum-Version": "6.6",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.multitasking"
+    ]
+}

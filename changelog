@@ -1,3 +1,56 @@
+layan-glass-configurator (1.6.1-1) unstable; urgency=medium
+
+  * Add opt-in bidirectional synchronization across selected dock panels.
+  * Keep a persistent snapshot for disconnected screens and preserve local
+    screen filters, panel height and edge.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Thu, 31 Dec 2026 02:22:00 +0300
+
+layan-glass-configurator (1.6.0-5) unstable; urgency=medium
+
+  * Match the dock blur radius to the SVG and remove the fixed shadow cutout.
+  * Add a searchable application picker and accept applications: launcher URLs.
+  * Add About information and credit Codex for development and test assistance.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Thu, 31 Dec 2026 02:15:00 +0300
+
+layan-glass-configurator (1.6.0-4) unstable; urgency=medium
+
+  * Share English and Russian language selection across both settings windows.
+  * Offer a monitor picker, guard occupied edges in Plasma's menu and remove
+    incomplete panels when widget creation fails.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Thu, 31 Dec 2026 02:00:00 +0300
+
+layan-glass-configurator (1.6.0-3) unstable; urgency=medium
+
+  * Keep the Wayland input region in sync with the dock after login and
+    subsequent panel resizes.
+  * Reuse the Unity listener registration when Plasma already owns it.
+  * Identify the Layan Dock developer and credit the original projects.
+  * Report legacy launchers hiding the packaged configurator in --check.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Thu, 31 Dec 2026 01:30:00 +0300
+
+layan-glass-configurator (1.6.0-2) unstable; urgency=medium
+
+  * Open the live Layan Dock settings from the configurator.
+  * Use matching SVG icons and open the divider menu on click.
+  * Anchor Kickoff to the dock button across displays and provide a local
+    launcher if no panel has Kickoff.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Wed, 30 Dec 2026 20:57:00 +0300
+
+layan-glass-configurator (1.6.0-1) unstable; urgency=medium
+
+  * Integrate an optional Plasma 6.6 dock with an amd64 QML plugin.
+  * Add a configurator action to create a dedicated panel and copy settings
+    from a desktop dock without removing the original widget.
+  * Share geometry across magnified icons, startup indicators and glass,
+    and add panel controls and a divider menu.
+
+ -- Layan Glass Local Build <local@localhost.invalid>  Wed, 30 Dec 2026 20:00:00 +0300
+
 layan-glass-configurator (1.5.1-1) unstable; urgency=medium
 
   * Add the blur widget once per top panel in running Plasma sessions

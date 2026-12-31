@@ -1,5 +1,8 @@
 import os
 os.environ['QT_QPA_PLATFORM']='offscreen'
+import tempfile
+config = tempfile.TemporaryDirectory()
+os.environ["XDG_CONFIG_HOME"] = config.name
 import glass as g
 import sys
 a=g.QApplication([])
@@ -75,3 +78,82 @@ with g.tempfile.TemporaryDirectory() as tmp:
     w.load()
     assert w.preview.o==dict(legacy,gap=4)
     print('Migration and all offsets OK')
+
+# The button and CLI share the installed layout template. Do not execute it
+# against the developer's desktop during an offscreen UI test.
+with g.tempfile.TemporaryDirectory() as tmp:
+    g.DOCK_LAYOUT = g.Path(tmp)/'add-dock.js'
+    g.DOCK_LAYOUT.write_text('// template')
+    calls = []
+    def evaluate(*args):
+        calls.append(args)
+        return 'OK'
+    g.command = evaluate
+    assert g.add_dock() == 'OK'
+    assert g.add_dock(1) == 'OK'
+    assert calls[0][-1] == 'var layanLanguage = "ru";\nvar layanScreen = null;\n// template'
+    assert calls[1][-1] == 'var layanLanguage = "ru";\nvar layanScreen = 1;\n// template'
+    for invalid in (-1, '1;ignored()', True):
+        try:
+            g.add_dock(invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(invalid)
+    assert len(calls) == 2
+    print('Dock screen selection OK')
+
+# Exercise the real settings button without contacting the user's Plasma.
+with g.tempfile.TemporaryDirectory() as tmp:
+    g.ROOT = g.Path(tmp)
+    g.SRC = g.Path(sys.argv[1])
+    g.DOCK_LAYOUT = g.ROOT/'add-dock.js'
+    g.DOCK_LAYOUT.touch()
+    targets = []
+    opened = []
+    def config_command(*args):
+        if args[0] == 'kreadconfig6':
+            return g.BASE
+        if args[2] == '/PlasmaShell':
+            assert args[3] == 'org.kde.PlasmaShell.evaluateScript'
+            return g.json.dumps(targets)
+        assert args[3] == 'org.ndrco.LayanDock.configure'
+        opened.append(args[2])
+        return 'true'
+    g.command = config_command
+    window = g.Window()
+    button, = (b for b in window.findChildren(g.QPushButton) if b.text() == 'Настроить Layan Dock…')
+    button.click()
+    assert not opened and 'Добавить док' in window.status.text()
+    targets.append([1, 38])
+    button.click()
+    assert opened == ['/org/ndrco/LayanDock/widget_38']
+    targets.append([0, 29])
+    from unittest.mock import patch
+    with patch.object(g.QInputDialog, 'getItem', return_value=('', False)):
+        button.click()
+        assert len(opened) == 1
+    with patch.object(g.QInputDialog, 'getItem', return_value=('Экран 0 · виджет №29', True)):
+        button.click()
+        assert opened[-1] == '/org/ndrco/LayanDock/widget_29'
+    print('Dock settings button, missing widget, screen chooser and cancellation OK')
+
+    before = window.preview.o.copy()
+    window.select_language(1)
+    assert g.read_language() == 'en' and button.text() == 'Configure Layan Dock…'
+    assert window.preview.o == before
+    assert not any(g.re.search('[А-Яа-я]', w.text()) for w, _, _ in window.labels)
+    with patch.object(g, 'plasma_script', return_value='[[0,"DP-3"],[1,"DP-1"]]'), \
+         patch.object(g, 'add_dock', return_value='OK') as add, \
+         patch.object(g.QInputDialog, 'getItem', side_effect=[('', False), ('Screen 1 · DP-1', True)]):
+        window.create_dock()
+        add.assert_not_called()
+        window.create_dock()
+        add.assert_called_once_with(1)
+    window.select_language(0)
+    assert button.text() == 'Настроить Layan Dock…' and window.preview.o == before
+    print('Shared language preference, unsaved values and monitor selection OK')
+
+    with patch.object(g.QMessageBox, 'about') as about:
+        window.about()
+        assert 'Codex (OpenAI)' in about.call_args.args[2]

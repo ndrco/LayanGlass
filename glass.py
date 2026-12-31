@@ -6,7 +6,9 @@ import xml.etree.ElementTree as ET
 
 BASE = 'LayanGlass17'
 ROOT = Path(os.getenv('XDG_DATA_HOME') or Path.home()/'.local/share')/'plasma/desktoptheme'
-SYSTEM = Path(__file__).resolve().parent.parent/'plasma/desktoptheme'/BASE
+SHARE = Path(__file__).resolve().parent.parent
+SYSTEM = SHARE/'plasma/desktoptheme'/BASE
+DOCK_LAYOUT = SHARE/'layan-glass-dock/add-dock.js'
 SRC = ROOT/BASE if (ROOT/BASE).exists() else SYSTEM
 MARK = '.layan-configurator.json'
 MENU = '#5657F5'
@@ -15,10 +17,10 @@ DIALOG = 'dialogs/background.svg'
 TASKS = 'widgets/tasks.svg'
 OPTIONS = [
  ('top','Прозрачность верхней панели',0,100,95,'%'),
- ('dock','Прозрачность Dock',0,100,95,'%'),
+ ('dock','Прозрачность дока',0,100,95,'%'),
  ('menu','Прозрачность меню и всплывающих окон',0,100,78,'%'),
- ('rim','Яркость окантовки Dock и меню',0,180,100,'%'),
- ('radius','Радиус углов Dock',4,24,18,''),
+ ('rim','Яркость окантовки дока и меню',0,180,100,'%'),
+ ('radius','Радиус углов дока',4,24,18,''),
  ('length','Длина активной полоски',8,30,16,''),
  ('height','Толщина активной полоски',2,4,4,''),
  ('normal','Длина белых индикаторов',3,20,4,''),
@@ -27,7 +29,7 @@ DEFAULT = {k:v for k,_,_,_,v,_ in OPTIONS}
 DEFAULT['color']=MENU
 
 def require(test, msg='Структура темы отличается от LayanGlass17'):
-    if not test: raise ValueError(msg)
+    if not test: raise ValueError(tr(msg))
 
 def check(o):
     for k,_,lo,hi,_,_ in OPTIONS:
@@ -41,7 +43,7 @@ def attr(s,key,val):
 
 def update(s,pattern,fn,count):
     s,n=re.subn(pattern,fn,s,flags=re.S)
-    require(n==count,f'Ожидалось элементов {count}, найдено {n}. Проверь версию темы.')
+    require(n==count,tr('Ожидалось элементов {}, найдено {}. Проверь версию темы.').format(count,n))
     return s
 
 def shape(s,o,panel,solid,translucent):
@@ -133,7 +135,7 @@ def render(folder,o):
     p.write_text(s)
 
 def original():
-    require((SRC/TASKS).is_file(),f'Установи LayanGlass17 в {ROOT}')
+    require((SRC/TASKS).is_file(),tr('Установи LayanGlass17 в {}').format(ROOT))
     o=DEFAULT.copy()
     for key,name,element in [('top',PANEL,'north-center'),('dock',PANEL,'center'),('menu',DIALOG,'center')]:
         root=ET.parse(SRC/'translucent'/name)
@@ -149,6 +151,45 @@ def command(*args):
 
 def current():
     return command('kreadconfig6','--file','plasmarc','--group','Theme','--key','name')
+
+def plasma_script(script):
+    return command('qdbus6', 'org.kde.plasmashell', '/PlasmaShell',
+                   'org.kde.PlasmaShell.evaluateScript', script)
+
+def add_dock(screen=None):
+    require(DOCK_LAYOUT.is_file(), 'Установи пакет layan-glass-dock.')
+    require(screen is None or (type(screen) is int and screen >= 0), 'Номер экрана начинается с 0.')
+    script = f'var layanLanguage = "{language}";\nvar layanScreen = {json.dumps(screen)};\n' + DOCK_LAYOUT.read_text()
+    result = plasma_script(script)
+    require(result, 'Plasma не подтвердила создание панели.')
+    return result
+
+def dock_targets():
+    # Read the live layout, including panels not yet written to appletsrc.
+    # A migrated desktop copy must not steal the panel's settings action.
+    widgets = json.loads(plasma_script("""
+        (function () {
+            function docks(containers) {
+                var result = [];
+                containers.forEach(function (c) {
+                    if (c.screen < 0) return;
+                    c.widgets().forEach(function (w) {
+                        if (w.type === 'org.ndrco.layandock') result.push([c.screen, w.id]);
+                    });
+                });
+                return result;
+            }
+            var targets = docks(panels());
+            print(JSON.stringify(targets.length ? targets : docks(desktopsForActivity(currentActivity()))));
+        })();
+    """))
+    return {tr('Экран {} · виджет №{}').format(screen,widget): widget for screen, widget in sorted(widgets)}
+
+def configure_dock(widget):
+    require(type(widget) is int and widget > 0, 'Неизвестный виджет Layan Dock.')
+    result = command('qdbus6', 'org.kde.plasmashell', f'/org/ndrco/LayanDock/widget_{widget}',
+                     'org.ndrco.LayanDock.configure')
+    require(result == 'true', 'Этот виджет сейчас недоступен. Проверь, что его экран подключён.')
 
 def activate(name):
     command('plasma-apply-desktoptheme',name)
@@ -187,12 +228,86 @@ def apply(o):
 
 try:
     from PyQt6.QtWidgets import *
-    from PyQt6.QtGui import QColor,QPainter,QLinearGradient,QPen
-    from PyQt6.QtCore import Qt,QRectF
+    from PyQt6.QtGui import QColor,QPainter,QLinearGradient,QPen,QIcon
+    from PyQt6.QtCore import Qt,QRectF,QSettings,QStandardPaths,QFileSystemWatcher,QTranslator,QLibraryInfo
 except ImportError:
     from PySide6.QtWidgets import *
-    from PySide6.QtGui import QColor,QPainter,QLinearGradient,QPen
-    from PySide6.QtCore import Qt,QRectF
+    from PySide6.QtGui import QColor,QPainter,QLinearGradient,QPen,QIcon
+    from PySide6.QtCore import Qt,QRectF,QSettings,QStandardPaths,QFileSystemWatcher,QTranslator,QLibraryInfo
+
+ENGLISH = {
+    'О программе': 'About',
+    'Разработка и интеграция — ndrco': 'Development and integration by ndrco',
+    'ИИ-помощник в разработке и тестировании — Codex (OpenAI)': 'AI assistance with development and testing by Codex (OpenAI)',
+    'Прозрачность верхней панели': 'Top panel transparency',
+    'Прозрачность дока': 'Dock transparency',
+    'Прозрачность меню и всплывающих окон': 'Menu and popup transparency',
+    'Яркость окантовки дока и меню': 'Dock and menu border brightness',
+    'Радиус углов дока': 'Dock corner radius',
+    'Длина активной полоски': 'Active indicator length',
+    'Толщина активной полоски': 'Active indicator thickness',
+    'Длина белых индикаторов': 'White indicator length',
+    'Отступ индикаторов снизу': 'Indicator bottom margin',
+    'Структура темы отличается от LayanGlass17': 'The theme structure differs from LayanGlass17.',
+    'Ожидалось элементов {}, найдено {}. Проверь версию темы.': 'Expected {} elements, found {}. Check the theme version.',
+    'Установи LayanGlass17 в {}': 'Install LayanGlass17 in {}',
+    'Установи пакет layan-glass-dock.': 'Install the layan-glass-dock package.',
+    'Номер экрана начинается с 0.': 'Screen numbers start at 0.',
+    'Plasma не подтвердила создание панели.': 'Plasma did not confirm panel creation.',
+    'Экран {} · виджет №{}': 'Screen {} · widget #{}',
+    'Неизвестный виджет Layan Dock.': 'Unknown Layan Dock widget.',
+    'Этот виджет сейчас недоступен. Проверь, что его экран подключён.': 'This widget is unavailable. Check that its screen is connected.',
+    'Plasma не подтвердила смену темы. Проверь «Стиль Plasma».': 'Plasma did not confirm the theme change. Check Plasma Style.',
+    'Каталог занят другой темой.': 'Another theme already uses this directory.',
+    'Обнаружены ссылки в исходной теме.': 'The source theme contains symbolic links.',
+    'Файл': 'File',
+    'Правка': 'Edit',
+    'Вид': 'View',
+    'Отменить': 'Undo',
+    'Повторить': 'Redo',
+    'Копировать': 'Copy',
+    'Язык': 'Language',
+    'Эскиз  ·  Реальное размытие зависит от KWin': 'Preview  ·  Actual blur depends on KWin',
+    'Цвет активной полоски': 'Active indicator color',
+    'Как в меню': 'Match menu',
+    'Настроить Layan Dock…': 'Configure Layan Dock…',
+    'Открыть настройки виджета «Layan Dock» в Plasma': 'Open the Layan Dock widget settings in Plasma',
+    'Добавить док': 'Add Dock',
+    'Создать нижнюю панель и скопировать настройки Layan Dock с рабочего стола': 'Create a bottom panel and copy the desktop widget settings',
+    'Исходная тема': 'Original theme',
+    'Сбросить значения': 'Reset values',
+    'Применить': 'Apply',
+    'Конфигуратор Layan Glass': 'Layan Glass Configurator',
+    'Экран {}': 'Screen {}',
+    'Выбери экран': 'Choose a screen',
+    'Не удалось добавить док': 'Could not add Dock',
+    'Виджет Layan Dock не найден. Нажми «Добавить док», чтобы создать панель.': 'Layan Dock was not found. Click Add Dock to create a panel.',
+    'Настроить Layan Dock': 'Configure Layan Dock',
+    'Выбери док': 'Choose a dock',
+    'Открыты настройки Layan Dock · ': 'Opened Layan Dock settings · ',
+    'Не удалось открыть настройки Layan Dock': 'Could not open Layan Dock settings',
+    'После обновления виджета выйди из сеанса Plasma и войди снова.\n\n': 'After updating the widget, log out of Plasma and back in.\n\n',
+    'Активная тема — ': 'Active theme — ',
+    '  ·  Изменения вступят в силу после применения.': '  ·  Changes take effect when you click Apply.',
+    'Цвет активного приложения': 'Active application color',
+    'Включена исходная LayanGlass17. Эскиз показывает предлагаемые изменения.': 'Restored LayanGlass17. The preview shows the proposed changes.',
+    'Применено · ': 'Applied · ',
+    '   Для возврата нажми «Исходная тема».': '   Click Original theme to undo.',
+    'Не удалось переключить тему': 'Could not switch themes',
+}
+
+preferences = Path(QStandardPaths.writableLocation(
+    QStandardPaths.StandardLocation.GenericConfigLocation)) / 'layan-glass.ini'
+
+def read_language():
+    settings = QSettings(str(preferences), QSettings.Format.IniFormat)
+    settings.sync()
+    return 'en' if settings.value('language') == 'en' else 'ru'
+
+language = read_language()
+
+def tr(text):
+    return ENGLISH.get(text, text) if language == 'en' else text
 
 class Preview(QWidget):
     def __init__(self):
@@ -216,7 +331,7 @@ class Preview(QWidget):
             p.drawRoundedRect(QRectF(x,y,a,b),r,r)
         def label(x,y,t):
             p.setPen(QColor('white'))
-            p.drawText(int(x),int(y),t)
+            p.drawText(int(x),int(y),tr(t))
         box(0,0,w,33,0,'#31313a',1-o['top']/100)
         box(70,3,78,27,6,MENU)
         label(15,22,'Файл');label(82,22,'Правка');label(162,22,'Вид');label(w-63,22,'21:30')
@@ -238,9 +353,24 @@ class Preview(QWidget):
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('Layan Glass Configurator 1.5.1')
+        self.translator = QTranslator(self)
+        self.translator.load('qtbase_ru', QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+        self.watcher = QFileSystemWatcher([str(preferences.parent)], self)
+        self.watcher.directoryChanged.connect(self.reload_language)
+        self.setWindowIcon(QIcon.fromTheme('layan-glass-configurator'))
         layout=QVBoxLayout(self)
         layout.setContentsMargins(20,14,20,16)
+        language_row = QHBoxLayout()
+        about = QPushButton(QIcon.fromTheme('help-about'), 'О программе')
+        about.clicked.connect(self.about)
+        language_row.addWidget(about)
+        language_row.addStretch()
+        language_row.addWidget(QLabel('Язык'))
+        self.language_box = QComboBox()
+        self.language_box.addItems(['Русский', 'English'])
+        self.language_box.activated.connect(self.select_language)
+        language_row.addWidget(self.language_box)
+        layout.addLayout(language_row)
         self.preview=Preview()
         layout.addWidget(self.preview)
         layout.addWidget(QLabel('Эскиз  ·  Реальное размытие зависит от KWin'))
@@ -275,6 +405,18 @@ class Window(QWidget):
         self.status=QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        if DOCK_LAYOUT.is_file():
+            dock_row=QHBoxLayout()
+            layout.addLayout(dock_row)
+            settings=QPushButton(QIcon.fromTheme('layan-glass-dock'),'Настроить Layan Dock…')
+            settings.setToolTip('Открыть настройки виджета «Layan Dock» в Plasma')
+            settings.clicked.connect(self.open_dock_settings)
+            dock_row.addWidget(settings)
+            dock=QPushButton(QIcon.fromTheme('list-add'),'Добавить док')
+            dock.setToolTip('Создать нижнюю панель и скопировать настройки Layan Dock с рабочего стола')
+            dock.clicked.connect(self.create_dock)
+            dock_row.addWidget(dock)
+            dock_row.addStretch()
         row=QHBoxLayout()
         layout.addLayout(row)
         for title,fn in [('Исходная тема',lambda:self.commit(True)),('Сбросить значения',lambda:self.fill(DEFAULT)),('Применить',lambda:self.commit(False))]:
@@ -282,15 +424,94 @@ class Window(QWidget):
             b.clicked.connect(fn)
             row.addWidget(b)
         b.setDefault(True)
-        self.resize(650,610)
+        self.labels = [(w, w.text(), w.toolTip()) for w in
+                       self.findChildren(QLabel) + self.findChildren(QPushButton)
+                       if w is not self.status and w is not self.pick]
+        self.translate_ui()
+        self.resize(650,650)
         self.load()
+    def about(self):
+        QMessageBox.about(self, tr('О программе'), self.windowTitle() + '\n\n'
+                          + tr('Разработка и интеграция — ndrco') + '\n'
+                          + tr('ИИ-помощник в разработке и тестировании — Codex (OpenAI)')
+                          + '\n\nhttps://github.com/ndrco/LayanGlass')
+
+    def select_language(self, index):
+        settings = QSettings(str(preferences), QSettings.Format.IniFormat)
+        settings.setValue('language', ('ru', 'en')[index])
+        settings.sync()
+        self.reload_language()
+
+    def reload_language(self):
+        global language
+        new = read_language()
+        if new != language:
+            language = new
+            self.translate_ui()
+            self.status.clear()
+
+    def translate_ui(self):
+        self.language_box.setCurrentIndex(int(language == 'en'))
+        app = QApplication.instance()
+        if language == 'ru':
+            app.installTranslator(self.translator)
+        else:
+            app.removeTranslator(self.translator)
+        self.setWindowTitle(tr('Конфигуратор Layan Glass') + ' 1.6.1')
+        for widget, text, tip in self.labels:
+            widget.setText(tr(text))
+            if tip:
+                widget.setToolTip(tr(tip))
+        self.preview.update()
+
+    def create_dock(self):
+        try:
+            # Plasma indices need not match Qt's screen list or KScreen output IDs.
+            connectors = json.dumps([screen.name() for screen in QApplication.screens()])
+            screens = json.loads(plasma_script("""
+                (function(names) {
+                    var result = [];
+                    for (var i = 0; i < screenCount; ++i) {
+                        var name = names.find(function(n) { return screenForConnector(n) === i; });
+                        result.push([i, name || ""]);
+                    }
+                    print(JSON.stringify(result));
+                })(%s);
+            """ % connectors))
+            target = None
+            if len(screens) > 1:
+                choices = {tr('Экран {}').format(i) + (' · ' + name if name else ''): i
+                           for i, name in screens}
+                choice, ok = QInputDialog.getItem(self, tr('Добавить док'), tr('Выбери экран'),
+                                                  list(choices), 0, False)
+                if not ok:
+                    return
+                target = choices[choice]
+            self.status.setText(add_dock(target))
+        except Exception as e:
+            QMessageBox.warning(self,tr('Не удалось добавить док'),str(e))
+    def open_dock_settings(self):
+        try:
+            targets=dock_targets()
+            if not targets:
+                self.status.setText(tr('Виджет Layan Dock не найден. Нажми «Добавить док», чтобы создать панель.'))
+                return
+            choice=next(iter(targets))
+            if len(targets)>1:
+                choice,ok=QInputDialog.getItem(self,tr('Настроить Layan Dock'),tr('Выбери док'),list(targets),0,False)
+                if not ok: return
+            configure_dock(targets[choice])
+            self.status.setText(tr('Открыты настройки Layan Dock · ')+choice)
+        except Exception as e:
+            QMessageBox.warning(self,tr('Не удалось открыть настройки Layan Dock'),
+                                tr('После обновления виджета выйди из сеанса Plasma и войди снова.\n\n')+str(e))
     def load(self):
         val=original()
         name=current()
         if name in ('LayanStudioA','LayanStudioB') and (ROOT/name/MARK).is_file():
             val.update(json.loads((ROOT/name/MARK).read_text()))
         self.fill(val)
-        self.status.setText('Активная тема — '+name+'  ·  Изменения вступят в силу после применения.')
+        self.status.setText(tr('Активная тема — ')+name+tr('  ·  Изменения вступят в силу после применения.'))
     def fill(self,o):
         check(o)
         self.color=o['color']
@@ -303,7 +524,7 @@ class Window(QWidget):
         self.pick.setStyleSheet(f'background-color:{c};color:{fg};border-radius:5px;padding:6px;')
         self.refresh()
     def choose(self):
-        c=QColorDialog.getColor(QColor(self.color),self,'Цвет активного приложения')
+        c=QColorDialog.getColor(QColor(self.color),self,tr('Цвет активного приложения'))
         if c.isValid(): self.setcolor(c.name().upper())
     def refresh(self,*args):
         if not hasattr(self,'color'):return
@@ -314,12 +535,12 @@ class Window(QWidget):
             if restore:
                 activate(BASE)
                 self.fill(original())
-                self.status.setText('Включена исходная LayanGlass17. Эскиз показывает предлагаемые изменения.')
+                self.status.setText(tr('Включена исходная LayanGlass17. Эскиз показывает предлагаемые изменения.'))
             else:
                 name=apply(self.preview.o)
-                self.status.setText('Применено · '+name+'   Для возврата нажми «Исходная тема».')
+                self.status.setText(tr('Применено · ')+name+tr('   Для возврата нажми «Исходная тема».'))
         except Exception as e:
-            QMessageBox.warning(self,'Не удалось переключить тему',str(e))
+            QMessageBox.warning(self,tr('Не удалось переключить тему'),str(e))
 
 if __name__=='__main__':
     app=QApplication(sys.argv)

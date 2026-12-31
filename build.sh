@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+case "${1:-}" in
+    --with-dock) OUTPUT_DIR="$PWD" bash dock/build.sh ;;
+    "") ;;
+    *) echo "Usage: $0 [--with-dock]" >&2; exit 2 ;;
+esac
 pkg=layan-glass-configurator
 ver=$(awk '/^Version:/{print $2}' control)
 tmp=$(mktemp -d)
@@ -24,8 +29,7 @@ mkdir -p "$share/plasma/plasmoids"
 cp -r org.ndrco.layanglass.top "$share/plasma/plasmoids/"
 cp -r LayanGlass17 "$share/plasma/desktoptheme/"
 cp -r VioletGlass15 "$share/aurorae/themes/"
-install -m644 README.ru.md copyright "$doc/"
-install -m644 "LayanGlass-${ver%-*}-EN.md" "$doc/README.en.md"
+install -m644 README.en.md README.ru.md copyright "$doc/"
 install -Dm644 packaging/layan-glass-top.js "$share/plasma/shells/org.kde.plasma.desktop/contents/updates/layan-glass-top.js"
 install -m644 packaging/remove-top.js "$share/$pkg/"
 gzip -n9c changelog > "$doc/changelog.Debian.gz"
